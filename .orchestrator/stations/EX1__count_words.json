@@ -6,15 +6,10 @@
   "conveyor": {
     "from": "EX0/output"
   },
-  "steps": [
-    {
-      "name": "Count words",
-      "slug": "EX1_01_count_words",
-      "config": {},
-      "description": "Count words per workpiece; write result.json. Forward to EX1/output/ on success or EX1/failed/ on error."
-    }
+  "config": {},
+  "dependencies": [
+    "EX0"
   ],
-  "dependencies": ["EX0"],
   "is_enabled": true,
   "watch_enabled": true,
   "schedule_cron": "* * * * *",

@@ -1,22 +1,15 @@
 // @ts-check
-import { defineStep, attachReport, attachWorkpieces, bin, logEvent, renderLocal } from '@assemblyline/lib-factory';
+import { defineStation, attachReport, attachWorkpieces, bin, logEvent, renderLocal } from '@assemblyline/lib-factory';
 import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const REGISTRY_PATH = path.join('temp', 'stations', 'EX0', 'intake-registry.jsonl');
 
-export default defineStep({
-  slug: 'EX0_01_intake',
-  name: 'Intake samples',
-  description: 'Seed one workpiece per .txt file in config.source_dir that is not yet in the intake registry.',
-
-  inputSchema: z.object({
+export default defineStation({
+  code: 'EX0',
+  configSchema: z.object({
     source_dir: z.string().describe('Folder of .txt files, relative to the factory root'),
-  }),
-  outputSchema: z.object({
-    seeded_count: z.number(),
-    skipped_count: z.number(),
   }),
 
   execute: async (config, context) => {

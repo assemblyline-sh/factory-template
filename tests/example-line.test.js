@@ -23,15 +23,15 @@ describe('EX example line', () => {
 
   /** @param {any} definition @param {object} config */
   const run = (definition, config) =>
-    lib.createHandler(definition)({ step: { slug: definition.slug, config }, work_record: { id: 'local-test', step_outputs: {} } });
+    lib.createStationHandler(definition)({ station: { code: definition.code, config }, work_record: { id: 'local-test' } });
 
   beforeAll(async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-template-'));
     fs.cpSync(path.join(repo_root, 'samples'), path.join(root, 'samples'), { recursive: true });
     process.chdir(root);
     lib = await import('@assemblyline/lib-factory');
-    intake = (await import(path.join(repo_root, 'src/steps/EX0__intake/EX0_01_intake.js'))).default;
-    countWords = (await import(path.join(repo_root, 'src/steps/EX1__count_words/EX1_01_count_words.js'))).default;
+    intake = (await import(path.join(repo_root, 'src/stations/EX0__intake/station.js'))).default;
+    countWords = (await import(path.join(repo_root, 'src/stations/EX1__count_words/station.js'))).default;
   });
 
   afterAll(() => {

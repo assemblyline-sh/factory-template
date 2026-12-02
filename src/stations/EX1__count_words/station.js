@@ -1,20 +1,13 @@
 // @ts-check
-import { defineStep, attachReport, attachWorkpieces, bin, listWorkpieces, processWorkpiece, countWords, renderLocal } from '@assemblyline/lib-factory';
+import { defineStation, attachReport, attachWorkpieces, bin, listWorkpieces, processWorkpiece, countWords, renderLocal } from '@assemblyline/lib-factory';
 import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export default defineStep({
-  slug: 'EX1_01_count_words',
-  name: 'Count words',
-  description: 'Count the words in each workpiece\'s document.txt and write result.json. An empty document fails.',
-
-  inputSchema: z.object({
+export default defineStation({
+  code: 'EX1',
+  configSchema: z.object({
     batch_size: z.number().int().positive().default(10).describe('Most workpieces taken from input per run'),
-  }),
-  outputSchema: z.object({
-    done_count: z.number(),
-    failed_count: z.number(),
   }),
 
   execute: async (config, context) => {

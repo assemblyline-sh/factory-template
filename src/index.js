@@ -1,11 +1,8 @@
 // @ts-check
 import 'dotenv/config';
-import { startFactory, startBinWatcher, discoverSteps, createGetHandler } from '@assemblyline/lib-factory';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { startFactory, startBinWatcher, discoverStations } from '@assemblyline/lib-factory';
 
-const steps_dir = join(dirname(fileURLToPath(import.meta.url)), 'steps');
-const steps = await discoverSteps(steps_dir);
+const stations = await discoverStations(new URL('./stations', import.meta.url));
 
-startFactory({ getHandler: createGetHandler(steps), callerUrl: import.meta.url });
+startFactory({ stations, callerUrl: import.meta.url });
 startBinWatcher();
