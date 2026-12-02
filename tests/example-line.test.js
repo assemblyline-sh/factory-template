@@ -46,7 +46,10 @@ describe('EX example line', () => {
   });
 
   it('counts words, and sends the empty document to failed', async () => {
-    await run(lib.moveFilesStep, { source_bin: 'EX0/output', target_bin: 'EX1/input', batch_size: 10 });
+    // What EX1's conveyor (`conveyor.from: EX0/output`) does in a running session.
+    for (const id of lib.listWorkpieces(lib.bin('EX0', 'output'))) {
+      fs.renameSync(path.join(lib.bin('EX0', 'output'), id), path.join(lib.bin('EX1', 'input'), id));
+    }
     expect(await run(countWords, {})).toEqual({ done_count: 2, failed_count: 1 });
 
     const result = JSON.parse(fs.readFileSync(path.join(lib.bin('EX1', 'output'), 'stations', 'result.json'), 'utf8'));

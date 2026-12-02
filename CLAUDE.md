@@ -48,8 +48,9 @@ See `README.md` for setup instructions.
 - **Step** — one handler within a station, defined via `defineStep()`. Steps in a station
   share `step_outputs` within one work record.
 - **Workpiece** — one unit of work: a folder with a `pointer.json`, moving through bins.
-- **Conveyor** — step 0 of every non-head station is `lib-factory:move_files`, pulling
-  workpieces from the upstream station's `output` bin.
+- **Conveyor** — every non-head station names the bins it takes from in `conveyor.from`
+  (one bin or a list; a sub-bin like `MY0/output/approved` works). The factory session moves
+  each finished workpiece from there into the station's `input` within seconds.
 
 ### Step Folder Convention
 
@@ -107,8 +108,8 @@ export default defineStep({
   "is_enabled": true,
   "watch_enabled": true,
   "dependencies": ["MY0"],
+  "conveyor": { "from": "MY0/output" },
   "steps": [
-    { "slug": "lib-factory:move_files", "config": { "source_bin": "MY0/output", "target_bin": "MY1/input" } },
     { "slug": "MY1_01_do_thing", "config": {} }
   ]
 }
