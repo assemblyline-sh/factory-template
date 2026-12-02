@@ -9,13 +9,15 @@ export default defineStep({
   name: 'Count words',
   description: 'Count the words in each workpiece\'s document.txt and write result.json. An empty document fails.',
 
-  inputSchema: z.object({}),
+  inputSchema: z.object({
+    batch_size: z.number().int().positive().default(10).describe('Most workpieces taken from input per run'),
+  }),
   outputSchema: z.object({
     done_count: z.number(),
     failed_count: z.number(),
   }),
 
-  execute: async (_config, context) => {
+  execute: async (config, context) => {
     const { work_record } = context;
 
     /** @type {Record<string, 'done' | 'failed'>} */
@@ -23,7 +25,7 @@ export default defineStep({
     /** @type {{ workpiece_id: string, words?: number, error?: string }[]} */
     const results = [];
 
-    for (const workpiece_id of listWorkpieces(bin('EX1', 'input'))) {
+    for (const workpiece_id of listWorkpieces(bin('EX1', 'input')).slice(0, config.batch_size)) {
       const run = await processWorkpiece({
         station: 'EX1',
         workpiece_id,
