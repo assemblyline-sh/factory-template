@@ -134,7 +134,7 @@ Environment variables (see `.env.example`):
 ```bash
 npx factory steps list
 npx factory steps run MY1_01_do_thing --station MY1   # output saved to temp/
-npx factory steps run MY1_02_next --scenario small    # reads MY1_01's output from temp/
+npx factory steps run MY1_02_next --station MY1 --set dry_run=true   # --set changes one config key; reads MY1_01's output from temp/
 al-control lines status MY -f .
 al-control workpieces watch <id> -f .
 ```
