@@ -1,7 +1,7 @@
 # factory-template
 
 The starter for an [Assembly Line](https://assemblyline.sh) factory: a repo of lines and
-stations whose steps run in a factory session against the Orchestrator. Built on
+stations that run in a factory session against the Orchestrator. Built on
 [`@assemblyline/lib-factory`](https://github.com/assemblyline-sh/lib-factory). It ships one
 example line, `EX`, that turns text files into workpieces and counts their words.
 
@@ -42,7 +42,7 @@ grep -rl '{{FACTORY_DESCRIPTION}}' . --exclude-dir=node_modules | xargs sed -i '
 
 ```bash
 npm install
-npx factory steps list    # the example steps; runs a step locally with no account
+npx factory stations list    # the example stations; `npx factory stations run` needs no account
 ```
 
 ### 5. Connect to the Orchestrator
@@ -78,17 +78,17 @@ al-control lines status EX -f .                         # watch them move: 2 don
 `samples/empty.txt` is empty on purpose: it fails the word count and lands in
 `temp/stations/EX1/failed/` with its error. EX0 runs only when you start it, so the factory
 session warns at start that nothing triggers EX0; EX1 starts by itself when EX0's output has
-workpieces. Delete the `EX` line, its steps and `samples/`
+workpieces. Delete the `EX` line, its stations and `samples/`
 when you add your own.
 
 ### 7. Start building
 
-- Add step handlers in `src/steps/{SHORT_CODE}__{station_slug}/` using `defineStep()` (see
-  CLAUDE.md)
+- Add a station's handler in `src/stations/{SHORT_CODE}__{name}/station.js` using
+  `defineStation()` (see CLAUDE.md)
 - Add line and station JSONs in `.orchestrator/lines/` and `.orchestrator/stations/`, and
   push them with `al-orc lines push --all && al-orc stations push --all`
-- Run one step on its own: `npx factory steps run <slug> --station <CODE>` (output in
-  `temp/<slug>.json`; attachments stay in `temp/work_records/`)
+- Run one station on its own: `npx factory stations run <CODE>` (output in
+  `temp/<CODE>.json`; attachments stay in `temp/work_records/`)
 - Run with `npm run dev` during development
 
 ### 8. Update this README
@@ -121,7 +121,7 @@ npm run dev
 ├── samples/                   # Input for the example line
 ├── src/
 │   ├── index.js               # Entry point: factory session + bin watcher
-│   └── steps/                 # One folder per station
+│   └── stations/              # One folder per station: station.js and its templates
 ├── tests/example-line.test.js # Runs the example line end to end
 ├── docs/
 └── scripts/
