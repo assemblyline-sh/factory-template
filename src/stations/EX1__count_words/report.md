@@ -6,6 +6,6 @@ No workpieces in `EX1/input`.
 | Workpiece | Words | Result |
 |---|---|---|
 <% for (const r of results) { -%>
-| `<%= r.workpiece_id %>` | <%= r.words ?? '—' %> | <%= r.error ? 'failed: ' + r.error : 'done' %> |
+| `<%= r.workpiece_id %>` | <%= r.words ?? '—' %> | <%= r.status === 'failed' ? 'failed: ' + r.error : 'done' %> |
 <% } -%>
 <% } -%>
