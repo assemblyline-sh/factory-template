@@ -23,7 +23,7 @@ describe('EX example line', () => {
 
   /** @param {any} definition @param {object} config */
   const run = (definition, config) =>
-    lib.createStationHandler(definition)({ station: { code: definition.code, config }, work_record: { id: 'local-test' } });
+    lib.createStationHandler(definition, { local: true })({ station: { code: definition.code, config }, work_record: { id: 'local-test' } });
 
   beforeAll(async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-template-'));

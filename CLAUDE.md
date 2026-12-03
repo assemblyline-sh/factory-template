@@ -69,31 +69,32 @@ See `src/stations/EX1__count_words/station.js` for a per-workpiece station and
 `src/stations/EX0__intake/station.js` for a line-head.
 
 ```javascript
-import { defineStation, attachReport, attachWorkpieces, bin, listWorkpieces, processWorkpiece, renderLocal } from '@assemblyline/lib-factory';
+import { defineStation, renderLocal } from '@assemblyline/lib-factory';
 import { z } from 'zod';
 
 export default defineStation({
   code: 'MY1',
-  configSchema: z.object({}),
+  configSchema: z.object({
+    batch_size: z.number().int().positive().default(10),   // eachWorkpiece needs both
+    concurrency: z.number().int().positive().default(1),
+  }),
 
-  execute: async (config, { work_record }) => {
-    const workpieces = {};
-    for (const workpiece_id of listWorkpieces(bin('MY1', 'input'))) {
-      const run = await processWorkpiece({
-        station: 'MY1',
-        workpiece_id,
-        work_record_id: work_record.id,
-        body: async (wp_doing) => { /* read and write files in wp_doing; throw to fail */ },
-      });
-      workpieces[workpiece_id] = run.status === 'ok' ? 'done' : 'failed';
-    }
-    await attachWorkpieces(work_record.id, workpieces);
-    await attachReport(work_record.id, renderLocal(import.meta.url, './report.md', { workpieces }));
-    const failed_count = Object.values(workpieces).filter((s) => s === 'failed').length;
-    return { done_count: Object.keys(workpieces).length - failed_count, failed_count };
+  execute: async (config, ctx) => {
+    const { results, counts } = await ctx.eachWorkpiece(async (wp) => {
+      /* read and write files with wp.readJson / wp.writeJson; throw to fail this workpiece */
+      return {}; // → output/; { sub_bin: 'x' } → output/x/
+    });
+    await ctx.attachReport(renderLocal(import.meta.url, './report.md', { results }));
+    return { done_count: counts.done, failed_count: counts.failed };
   },
 });
 ```
+
+`ctx.eachWorkpiece` takes up to `batch_size` workpieces from `input/`, runs each in `doing/`
+and reports them all to the run. A throw sends that workpiece to `failed/` and the batch goes
+on; `throw new StopError(msg)` stops the batch when the station itself is broken. A line-head
+has no `input/`: it reports the workpieces it created with `ctx.attachWorkpieces({ id: 'done' })`.
+The full contract is in lib-factory's README ("Working through workpieces").
 
 ### Line and Station JSON
 
