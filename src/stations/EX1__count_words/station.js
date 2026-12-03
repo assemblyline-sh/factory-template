@@ -1,5 +1,5 @@
 // @ts-check
-import { defineStation, attachReport, attachWorkpieces, bin, listWorkpieces, processWorkpiece, countWords, renderLocal } from '@assemblyline/lib-factory';
+import { defineStation, bin, listWorkpieces, processWorkpiece, countWords, renderLocal } from '@assemblyline/lib-factory';
 import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,8 +10,8 @@ export default defineStation({
     batch_size: z.number().int().positive().default(10).describe('Most workpieces taken from input per run'),
   }),
 
-  execute: async (config, context) => {
-    const { work_record } = context;
+  execute: async (config, ctx) => {
+    const { work_record } = ctx;
 
     /** @type {Record<string, 'done' | 'failed'>} */
     const workpieces = {};
@@ -41,8 +41,8 @@ export default defineStation({
       }
     }
 
-    await attachWorkpieces(work_record.id, workpieces);
-    await attachReport(work_record.id, renderLocal(import.meta.url, './report.md', { results }));
+    await ctx.attachWorkpieces(workpieces);
+    await ctx.attachReport(renderLocal(import.meta.url, './report.md', { results }));
 
     const failed_count = results.filter((r) => r.error).length;
     return { done_count: results.length - failed_count, failed_count };

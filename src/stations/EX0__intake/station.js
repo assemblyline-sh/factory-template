@@ -1,5 +1,5 @@
 // @ts-check
-import { defineStation, attachReport, attachWorkpieces, bin, logEvent, renderLocal } from '@assemblyline/lib-factory';
+import { defineStation, bin, logEvent, renderLocal } from '@assemblyline/lib-factory';
 import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,8 +12,8 @@ export default defineStation({
     source_dir: z.string().describe('Folder of .txt files, relative to the factory root'),
   }),
 
-  execute: async (config, context) => {
-    const { work_record } = context;
+  execute: async (config, ctx) => {
+    const { work_record } = ctx;
     const seen = loadRegistry(REGISTRY_PATH);
     const output_bin = bin('EX0', 'output');
 
@@ -45,10 +45,10 @@ export default defineStation({
     /** @type {Record<string, 'done' | 'failed'>} */
     const workpieces = {};
     for (const id of seeded) workpieces[id] = 'done';
-    await attachWorkpieces(work_record.id, workpieces);
+    await ctx.attachWorkpieces(workpieces);
 
     const skipped_count = files.length - seeded.length;
-    await attachReport(work_record.id, renderLocal(import.meta.url, './report.md', { seeded, skipped_count, source_dir: config.source_dir }));
+    await ctx.attachReport(renderLocal(import.meta.url, './report.md', { seeded, skipped_count, source_dir: config.source_dir }));
 
     return { seeded_count: seeded.length, skipped_count };
   },
