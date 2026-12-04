@@ -133,7 +133,7 @@ Environment variables (see `.env.example`):
 
 ```bash
 npx factory stations list
-npx factory stations run MY1                       # config from its station file; output saved to temp/MY1.json
+npx factory stations run MY1                       # config from the Orchestrator; output saved to temp/MY1.json
 npx factory stations run MY1 --set dry_run=true    # --set changes one config key for this run
 al-control lines status MY -f .
 al-control workpieces watch <id> -f .
