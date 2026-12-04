@@ -13,8 +13,9 @@ See `README.md` for setup instructions.
 
 ### Related Repositories
 
-- **Orchestrator** (`https://orchestrator.assemblyline.sh`) — holds line and station
-  definitions, queues station runs for factory sessions, keeps a work record of every run.
+- **Orchestrator** (`https://orchestrator.assemblyline.sh`) — holds the line and station
+  definitions (the only copy), queues station runs for factory sessions, keeps a work record
+  of every run.
 - **[`@assemblyline/lib-factory`](https://github.com/assemblyline-sh/lib-factory)** — the
   runtime: `defineStation()`, `discoverStations()`, `startFactory()`, the orchestrator client,
   the conveyor, workpiece and template helpers.
@@ -23,8 +24,8 @@ See `README.md` for setup instructions.
   (`npm run station -- <CODE>`).
 - **`al-control`** — the control room CLI: lines, stations, workpieces and processes, in
   this repo with `-f .` or on any host (`npm install -g @assemblyline/al-control`).
-- **`al-orc`** — CLI for the Orchestrator: push and pull line and station definitions, run
-  stations, read work records.
+- **`al-orc`** — CLI for the Orchestrator: create and edit lines and stations, run stations,
+  read work records.
 
 ## Common Development Commands
 
@@ -42,10 +43,10 @@ See `README.md` for setup instructions.
   locations; each factory session runs only its own location's lines.
 - **Factory session** — the running process (`npm start`) at one location. At most one per
   org and location.
-- **Line** — a sequence of stations that together run one SOP (e.g. `EX`). Defined in
-  `.orchestrator/lines/{LINE}.json`; owns the `location`.
+- **Line** — a sequence of stations that together run one SOP (e.g. `EX`). Defined in the
+  Orchestrator; owns the `location`.
 - **Station** — one job on a line, with a `short_code` (e.g. `EX1`), a `line` and a `config`.
-  Defined in `.orchestrator/stations/{STATION}__{name}.json`; its one handler is
+  Defined in the Orchestrator; its one handler is
   `src/stations/{STATION}__{name}/station.js`, defined via `defineStation()`.
 - **Run** — one execution of a station, recorded as a work record: the config it ran with
   (`config_snapshot`) and what the handler returned (`output`).
@@ -97,27 +98,24 @@ has no `input/`: it creates each workpiece with `ctx.seed({ dedup_key, workpiece
 pointer }, fn)`, and the lib keeps its intake registry and reports what it seeded (see EX0).
 The full contract is in lib-factory's README ("Working through workpieces").
 
-### Line and Station JSON
+### Defining lines and stations
 
-```json
-{ "code": "MY", "name": "My line", "description": "…", "location": "{{LOCATION}}" }
+The Orchestrator holds every line and station definition. The factory session reads this
+location's at start and writes them to `.orchestrator/factory.json` (generated and
+gitignored, like `.next`), so a change takes effect when the session restarts; al-orc and
+the Orchestrator UI say when one needs a restart.
+
+```bash
+al-orc lines create MY --name "My line" --location {{LOCATION}}
+al-orc stations create MY0 --line MY --name intake --schedule "0 * * * *" --schedule-enabled
+al-orc stations create MY1 --line MY --name do_thing --from MY0/output --auto-drain-enabled
+al-orc stations edit MY1 --set batch_size=20
 ```
 
-```json
-{
-  "short_code": "MY1",
-  "line": "MY",
-  "name": "do_thing",
-  "is_enabled": true,
-  "watch_enabled": true,
-  "dependencies": ["MY0"],
-  "conveyor": { "from": "MY0/output" },
-  "config": {}
-}
-```
-
-Push with `al-orc lines push --all && al-orc stations push --all`. A file without an `id` is
-created and rewritten with the id the Orchestrator assigns.
+A station takes from the bins in `conveyor.from` (`--from`). `schedule_enabled` runs it on
+its cron; `auto_drain_enabled` runs it whenever work waits in its `input/` (or, for a
+line-head, in its `config.watch_path`). To copy a line to another org or code, use
+`al-orc lines export` and `al-orc lines import`; `example-line.json` is such an export.
 
 ## Configuration
 

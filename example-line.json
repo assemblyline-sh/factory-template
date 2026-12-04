@@ -1,0 +1,33 @@
+{
+  "line": {
+    "code": "EX",
+    "name": "Example: word count",
+    "description": "Turns each text file in samples/ into a workpiece, then counts its words. An empty file fails the check and lands in EX1/failed. Delete this line when you add your own.",
+    "location": "{{LOCATION}}"
+  },
+  "stations": [
+    {
+      "short_code": "EX0",
+      "name": "intake",
+      "description": "Line-head: one workpiece per text file in samples/ not yet in the intake registry. Seeds EX0/output/{workpiece_id}/ with pointer.json and a copy of the file.",
+      "config": { "source_dir": "samples" },
+      "is_enabled": true,
+      "schedule_cron": "*/5 * * * *",
+      "schedule_timezone": "UTC",
+      "schedule_enabled": false,
+      "auto_drain_enabled": false
+    },
+    {
+      "short_code": "EX1",
+      "name": "count_words",
+      "description": "Conveyor from EX0/output. Per workpiece: count the words in document.txt and write result.json. An empty document fails and lands in EX1/failed.",
+      "config": {},
+      "conveyor": { "from": "EX0/output" },
+      "is_enabled": true,
+      "schedule_cron": "* * * * *",
+      "schedule_timezone": "UTC",
+      "schedule_enabled": false,
+      "auto_drain_enabled": true
+    }
+  ]
+}

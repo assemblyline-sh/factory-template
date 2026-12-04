@@ -58,3 +58,19 @@ describe('EX example line', () => {
     expect(fs.readFileSync(path.join(lib.bin('EX1', 'failed'), 'empty', 'error.txt'), 'utf8')).toMatch(/Empty document/);
   });
 });
+
+describe('example-line.json', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(repo_root, 'example-line.json'), 'utf8'));
+
+  it('is a line export that al-orc lines import takes', () => {
+    expect(data.line.code).toBe('EX');
+    expect(data.stations.map((/** @type {any} */ s) => s.short_code)).toEqual(['EX0', 'EX1']);
+  });
+
+  it('has a handler for every station', () => {
+    const folders = fs.readdirSync(path.join(repo_root, 'src/stations'));
+    for (const { short_code } of data.stations) {
+      expect(folders.some((f) => f.startsWith(`${short_code}__`))).toBe(true);
+    }
+  });
+});

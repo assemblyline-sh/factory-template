@@ -69,7 +69,7 @@ al-orc status
 ### 6. Run the example line
 
 ```bash
-al-orc lines push --all && al-orc stations push --all   # creates EX, EX0, EX1
+al-orc lines import example-line.json                    # creates EX, EX0, EX1
 npm run dev                                             # in a second terminal: a factory session
 al-orc stations run EX0                                 # seeds 3 workpieces from samples/
 al-control lines status EX -f .                         # watch them move: 2 done, 1 failed
@@ -85,8 +85,10 @@ when you add your own.
 
 - Add a station's handler in `src/stations/{SHORT_CODE}__{name}/station.js` using
   `defineStation()` (see CLAUDE.md)
-- Add line and station JSONs in `.orchestrator/lines/` and `.orchestrator/stations/`, and
-  push them with `al-orc lines push --all && al-orc stations push --all`
+- Define the line and its stations in the Orchestrator, in its UI or with
+  `al-orc lines create` and `al-orc stations create` (`--help` lists the fields). The
+  Orchestrator holds the definitions; restart the factory session after a change it warns
+  about
 - Run one station on its own: `npx factory stations run <CODE>` (output in
   `temp/<CODE>.json`; attachments stay in `temp/work_records/`)
 - Run with `npm run dev` during development
@@ -115,9 +117,7 @@ npm run dev
 ├── CLAUDE.md                  # Factory documentation (has placeholders)
 ├── README.md                  # This file
 ├── .env.example               # Environment variables
-├── .orchestrator/
-│   ├── lines/EX.json          # Example line
-│   └── stations/              # EX0 (intake) and EX1 (count words)
+├── example-line.json          # The example line and its stations, for al-orc lines import
 ├── samples/                   # Input for the example line
 ├── src/
 │   ├── index.js               # Entry point: factory session + bin watcher
@@ -127,5 +127,6 @@ npm run dev
 └── scripts/
 ```
 
-`temp/` is created at runtime and gitignored. Bins live there:
+`temp/` and `.orchestrator/` are created at runtime and gitignored: the factory session
+writes this location's lines and stations to `.orchestrator/factory.json` when it starts. Bins live there:
 `temp/stations/{STATION}/{input,doing,output,done,failed}/`.
