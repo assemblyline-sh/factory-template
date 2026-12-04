@@ -10,4 +10,4 @@ Seeded <%= seeded.length %> workpiece(s) from `<%= source_dir %>`:
 <% } -%>
 <% } -%>
 
-Already seen: <%= skipped_count %>
+Already seen: <%= seen_count %>

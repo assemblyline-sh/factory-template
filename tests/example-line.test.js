@@ -40,8 +40,8 @@ describe('EX example line', () => {
   });
 
   it('seeds one workpiece per sample, once', async () => {
-    expect(await run(intake, { source_dir: 'samples' })).toEqual({ seeded_count: 3, skipped_count: 0 });
-    expect(await run(intake, { source_dir: 'samples' })).toEqual({ seeded_count: 0, skipped_count: 3 });
+    expect(await run(intake, { source_dir: 'samples' })).toEqual({ seeded_count: 3, seen_count: 0 });
+    expect(await run(intake, { source_dir: 'samples' })).toEqual({ seeded_count: 0, seen_count: 3 });
     expect(lib.listWorkpieces(lib.bin('EX0', 'output'))).toEqual(['assembly-line', 'empty', 'stations']);
   });
 

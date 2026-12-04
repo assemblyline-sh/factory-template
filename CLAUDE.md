@@ -93,7 +93,8 @@ export default defineStation({
 `ctx.eachWorkpiece` takes up to `batch_size` workpieces from `input/`, runs each in `doing/`
 and reports them all to the run. A throw sends that workpiece to `failed/` and the batch goes
 on; `throw new StopError(msg)` stops the batch when the station itself is broken. A line-head
-has no `input/`: it reports the workpieces it created with `ctx.attachWorkpieces({ id: 'done' })`.
+has no `input/`: it creates each workpiece with `ctx.seed({ dedup_key, workpiece_id | workpiece_prefix,
+pointer }, fn)`, and the lib keeps its intake registry and reports what it seeded (see EX0).
 The full contract is in lib-factory's README ("Working through workpieces").
 
 ### Line and Station JSON
