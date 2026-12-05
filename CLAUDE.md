@@ -96,7 +96,11 @@ and reports them all to the run. A throw sends that workpiece to `failed/` and t
 on; `throw new StopError(msg)` stops the batch when the station itself is broken. A line-head
 has no `input/`: it creates each workpiece with `ctx.seed({ dedup_key, workpiece_id | workpiece_prefix,
 pointer }, fn)`, and the lib keeps its intake registry and reports what it seeded (see EX0).
-The full contract is in lib-factory's README ("Working through workpieces").
+A line-head that reads a source in windows keeps its place with `ctx.cursor.get()` /
+`ctx.cursor.set(value)`, saved only when the run ends cleanly; it must give each seed a
+`dedup_key`. A station whose work is CPU-heavy sets `isolate: true` in `defineStation`, so
+each run gets its own process. The full contract: https://assemblyline.sh/docs/reference/station-context
+and https://assemblyline.sh/docs/reference/station-definition.
 
 ### Defining lines and stations
 
@@ -135,9 +139,14 @@ Environment variables (see `.env.example`):
 npx factory stations list
 npx factory stations run MY1                       # config from the Orchestrator; output saved to .factory/runs/MY1.json
 npx factory stations run MY1 --set dry_run=true    # --set changes one config key for this run
+npx factory stations run MY1 --empty               # no config from the Orchestrator (no account needed)
 al-control lines status MY -f .
 al-control workpieces watch <id> -f .
 ```
+
+A local run first conveys the station's `conveyor.from` bins into its `input/` once, then runs
+the handler in this process (even with `isolate: true`). A line-head's local run writes its
+real intake registry, cursor and `output/`.
 
 ## Key Standards Applied
 
