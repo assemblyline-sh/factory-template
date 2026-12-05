@@ -30,7 +30,7 @@ See `README.md` for setup instructions.
 ## Common Development Commands
 
 - **Development**: `npm run dev` — factory session with `NODE_ENV=development` and file
-  watching. Bins live under `temp/stations/{STATION}/{input,doing,output,done,failed}/`.
+  watching. Bins live under `.factory/stations/{STATION}/{input,doing,output,done,failed}/`.
 - **Production**: `npm start`
 - **Tests**: `npm test` — Jest (`tests/**/*.test.js`)
 - **Type check**: `npm run typecheck` — JSDoc types via `jsconfig.json`
@@ -101,8 +101,8 @@ The full contract is in lib-factory's README ("Working through workpieces").
 ### Defining lines and stations
 
 The Orchestrator holds every line and station definition. The factory session reads this
-location's at start and writes them to `.orchestrator/factory.json` (generated and
-gitignored, like `.next`), so a change takes effect when the session restarts; al-orc and
+location's at start and writes them to `.factory/factory.json` (in the runtime folder,
+generated and gitignored), so a change takes effect when the session restarts; al-orc and
 the Orchestrator UI say when one needs a restart.
 
 ```bash
@@ -133,7 +133,7 @@ Environment variables (see `.env.example`):
 
 ```bash
 npx factory stations list
-npx factory stations run MY1                       # config from the Orchestrator; output saved to temp/MY1.json
+npx factory stations run MY1                       # config from the Orchestrator; output saved to .factory/runs/MY1.json
 npx factory stations run MY1 --set dry_run=true    # --set changes one config key for this run
 al-control lines status MY -f .
 al-control workpieces watch <id> -f .

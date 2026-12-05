@@ -76,7 +76,7 @@ al-control lines status EX -f .                         # watch them move: 2 don
 ```
 
 `samples/empty.txt` is empty on purpose: it fails the word count and lands in
-`temp/stations/EX1/failed/` with its error. EX0 runs only when you start it, so the factory
+`.factory/stations/EX1/failed/` with its error. EX0 runs only when you start it, so the factory
 session warns at start that nothing triggers EX0; EX1 starts by itself when EX0's output has
 workpieces. Delete the `EX` line, its stations and `samples/`
 when you add your own.
@@ -90,7 +90,7 @@ when you add your own.
   Orchestrator holds the definitions; restart the factory session after a change it warns
   about
 - Run one station on its own: `npx factory stations run <CODE>` (output in
-  `temp/<CODE>.json`; attachments stay in `temp/work_records/`)
+  `.factory/runs/<CODE>.json`; attachments stay in `.factory/work_records/`)
 - Run with `npm run dev` during development
 
 ### 8. Update this README
@@ -127,6 +127,8 @@ npm run dev
 └── scripts/
 ```
 
-`temp/` and `.orchestrator/` are created at runtime and gitignored: the factory session
-writes this location's lines and stations to `.orchestrator/factory.json` when it starts. Bins live there:
-`temp/stations/{STATION}/{input,doing,output,done,failed}/`.
+`.factory/` is the runtime's folder, created at runtime and gitignored: the factory session
+writes this location's lines and stations to `.factory/factory.json` when it starts, and the
+bins live in `.factory/stations/{STATION}/{input,doing,output,done,failed}/`. It stays on the
+machine that runs the factory: don't commit or sync it. `temp/` is yours, for scratch files;
+the lib never writes there.

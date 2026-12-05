@@ -14,5 +14,5 @@
     "lib": ["ES2022"]
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "temp", "**/*.test.js"]
+  "exclude": ["node_modules", "temp", ".factory", "**/*.test.js"]
 }
