@@ -9,6 +9,10 @@ The **"{{ORG_NAME}}" factory**: the lines and stations for the `{{ORG_NAME}}` or
 `{{LOCATION}}`: it polls the Orchestrator for runs of stations on lines at that location, runs them, and
 reports back.
 
+Each line has a note in `docs/lines/<LINE>.md`: what it does, its flow, its stations, their
+config and failures, written from the code (`docs/lines/EX.md` for the example line). Work in
+flight is in `docs/wip/`, problems noticed in `docs/issues/`.
+
 See `README.md` for setup instructions.
 
 ### Related Repositories

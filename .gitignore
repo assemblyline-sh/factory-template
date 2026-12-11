@@ -7,5 +7,3 @@ coverage/
 .DS_Store
 # The runtime's folder: definitions, bins, work records (lib-factory 0.52)
 .factory/
-# Written by lib-factory before 0.52; goes once every session has started on 0.52
-.orchestrator/
